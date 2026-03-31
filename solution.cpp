@@ -1,13 +1,11 @@
 #include <iostream>
 #include <vector>
 #include <algorithm>
-#include <set>
 
 using namespace std;
 
 struct Point {
     long long x, y;
-    int id;
 };
 
 int main() {
@@ -20,7 +18,6 @@ int main() {
     vector<Point> points(n);
     for (int i = 0; i < n; i++) {
         cin >> points[i].x >> points[i].y;
-        points[i].id = i;
     }
 
     // Sort points by x-coordinate
@@ -32,9 +29,10 @@ int main() {
 
     // For each pair of points that could be bottom-left and top-right corners
     for (int i = 0; i < n; i++) {
+        long long x1 = points[i].x;
+        long long y1 = points[i].y;
+
         for (int j = i + 1; j < n; j++) {
-            long long x1 = points[i].x;
-            long long y1 = points[i].y;
             long long x2 = points[j].x;
             long long y2 = points[j].y;
 
@@ -42,18 +40,16 @@ int main() {
             // (x1 < x2 already guaranteed by sorting)
             if (y1 >= y2) continue;
 
-            // Now check if any other point lies inside or on the boundary
-            // (excluding the two corners)
+            // Now check if any point in between lies inside or on the boundary
+            // Only need to check points k where i < k < j (due to x-sorting)
             bool valid = true;
 
-            for (int k = 0; k < n; k++) {
-                if (k == i || k == j) continue;
-
-                long long px = points[k].x;
+            for (int k = i + 1; k < j; k++) {
                 long long py = points[k].y;
 
                 // Check if point is inside or on boundary of rectangle
-                if (px >= x1 && px <= x2 && py >= y1 && py <= y2) {
+                // x is already guaranteed to be in (x1, x2) since i < k < j
+                if (py >= y1 && py <= y2) {
                     valid = false;
                     break;
                 }
