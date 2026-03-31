@@ -22,33 +22,45 @@ int main() {
 
     // Sort points by x-coordinate
     sort(points.begin(), points.end(), [](const Point& a, const Point& b) {
-        return a.x < b.x;
+        if (a.x != b.x) return a.x < b.x;
+        return a.y < b.y;
     });
 
     long long count = 0;
 
     // For each pair of points that could be bottom-left and top-right corners
-    for (int i = 0; i < n; i++) {
+    for (int i = 0; i < n - 1; i++) {
         long long x1 = points[i].x;
         long long y1 = points[i].y;
+
+        // Find minimum y among points to the right
+        long long min_y_right = points[i + 1].y;
+        long long max_y_right = points[i + 1].y;
 
         for (int j = i + 1; j < n; j++) {
             long long x2 = points[j].x;
             long long y2 = points[j].y;
 
+            // Update min/max for pruning
+            if (y2 < min_y_right) min_y_right = y2;
+            if (y2 > max_y_right) max_y_right = y2;
+
             // Check if they can form a valid rectangle
-            // (x1 < x2 already guaranteed by sorting)
             if (y1 >= y2) continue;
 
-            // Now check if any point in between lies inside or on the boundary
-            // Only need to check points k where i < k < j (due to x-sorting)
+            // Early pruning: if there are many points in between, likely blocked
+            int num_between = j - i - 1;
+            if (num_between == 0) {
+                // No points in between, this is valid
+                count++;
+                continue;
+            }
+
+            // Check if any point between indices i+1 and j-1 has y in [y1, y2]
             bool valid = true;
 
             for (int k = i + 1; k < j; k++) {
                 long long py = points[k].y;
-
-                // Check if point is inside or on boundary of rectangle
-                // x is already guaranteed to be in (x1, x2) since i < k < j
                 if (py >= y1 && py <= y2) {
                     valid = false;
                     break;
